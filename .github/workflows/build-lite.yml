@@ -53,3 +53,32 @@ jobs:
           name: test-reports
           path: "**/build/reports/tests/"
           if-no-files-found: ignore
+
+  # Draws the home screen on the JVM and keeps the pictures in the branch (docs/screenshots/lite).
+  # A commit made with this token starts no new run.
+  mockups:
+    name: Screen mockups
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - run: ./gradlew --no-daemon :app:recordPaparazziDebug -Pmockups --no-configuration-cache --tests '*LiteMockups*'
+      - name: Save the pictures
+        run: |
+          mkdir -p docs/screenshots/lite
+          for f in app/src/test/snapshots/images/*LiteMockups*.png; do
+            cp "$f" "docs/screenshots/lite/$(basename "$f" .png | sed 's/.*LiteMockups_//').png"
+          done
+          rm -rf app/src/test/snapshots
+          git add docs/screenshots/lite
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update the Xe Lite screen mockups"
+          git push
