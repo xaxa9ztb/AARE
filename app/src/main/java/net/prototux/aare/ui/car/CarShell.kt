@@ -584,6 +584,11 @@ internal fun Dashboard(
     /** The space around the cards by default; a layout's own Border replaces it (see dashSpacing). */
     padding: Dp,
 ) {
+    // The three-pane home screen takes the dashboard's place, except in the layout editor.
+    if (state.liteHome && !state.editingLayout) {
+        LiteDashboard(state, actions, navMap, modifier, padding)
+        return
+    }
     val gutter = LocalCarDimens.current.gutter
     // Whether the OBD2 adapter is reading (the car card), without redrawing the dashboard on every reading.
     val obdReading by remember { net.prototux.aare.obdapp.ObdApp.snapshot.map { it.readings != null }.distinctUntilChanged() }.collectAsState(false)
@@ -907,7 +912,7 @@ internal fun Card(modifier: Modifier, onClick: (() -> Unit)? = null, content: @C
 }
 
 @Composable
-private fun NavCard(state: CarUiState, actions: CarActions, navMap: @Composable (CarAppEntry, Modifier) -> Unit, modifier: Modifier) {
+internal fun NavCard(state: CarUiState, actions: CarActions, navMap: @Composable (CarAppEntry, Modifier) -> Unit, modifier: Modifier) {
     val nav = state.app(state.activeNavAppId)
     val guidance = state.phoneGuidance
     Card(modifier) {
@@ -1027,7 +1032,7 @@ fun AppIcon(app: CarAppEntry, sizeDp: Int) {
 val LocalMediaCardBackdrop = staticCompositionLocalOf<(@Composable (modifier: Modifier) -> Unit)?> { null }
 
 @Composable
-private fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, modifier: Modifier) {
+internal fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, modifier: Modifier) {
     val np = state.nowPlaying
     val media = state.app(np?.appId ?: state.activeMediaAppId)
     Card(modifier, onClick = { media?.let(actions::openApp) ?: actions.openLauncher() }) { BoxWithConstraints(Modifier.fillMaxSize()) {

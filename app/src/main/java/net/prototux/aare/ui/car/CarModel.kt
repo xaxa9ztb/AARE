@@ -251,6 +251,14 @@ class CarUiState {
         hangUpFocusedFor = call.sinceMs
         return true
     }
+    /** The three-pane home screen (car, map, media) instead of the dashboard's cards (a setting). */
+    var liteHome by mutableStateOf(false)
+    /** Where its dividers are, per screen shape (a setting). */
+    internal var liteSplits by mutableStateOf(LiteSplits())
+    /** The drawn car's paint, an id of [LiteCarColor] (a setting). */
+    var liteCarColor by mutableStateOf("silver")
+    /** YouTube is open in the media pane; closed whenever the car drives. */
+    var liteVideoOpen by mutableStateOf(false)
     /** The dashboard shows the layout editor. */
     var editingLayout by mutableStateOf(false)
 
@@ -329,6 +337,8 @@ interface CarActions {
     /** The divider was released at this raw ratio (0..1 of the primary pane's share): snaps it, or
      * closes whichever pane the drag reached the edge of. */
     fun commitSplitRatio(raw: Float)
+    /** Saves where the three-pane home screen's dividers are, as [LiteSplits.format] writes it. */
+    fun saveLiteSplits(saved: String) {}
     /** The rotary/D-pad knob (or a tap) moved into this pane. */
     fun focusPane(pane: CarPane)
     /** Send a home action (its confirmation, if it has one, was already asked). */
@@ -354,7 +364,7 @@ fun railGapDp(compact: Boolean, bottom: Boolean): Int = (if (compact) 6 else 8) 
 
 /** The dashboard shows a layout that hides the app rail ([NamedDashLayout.hideRail]); only the Taskbar shell has a rail, and it also needs a knob or non-touch screen. */
 internal val CarUiState.layoutHidesRail: Boolean
-    get() = layout == CarLayout.TASKBAR && dashboardCustom && !editingLayout && screen == CarScreen.Dashboard &&
+    get() = layout == CarLayout.TASKBAR && dashboardCustom && !liteHome && !editingLayout && screen == CarScreen.Dashboard &&
         headUnitKey?.let { dashLayouts.forHeadUnit(it).activeLayout?.hideRail } == true
 
 /**

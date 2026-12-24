@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lite_home_title">Three-pane home screen</string>
+    <string name="lite_home_subtitle">Car and speed, map, music and YouTube side by side. Drag the dividers on the car screen to resize them. Off: AARE\'s dashboard cards.</string>
+    <string name="lite_color_title">Car color</string>
+    <string name="lite_color_silver">Silver</string>
+    <string name="lite_color_white">White</string>
+    <string name="lite_color_black">Black</string>
+    <string name="lite_color_red">Red</string>
+    <string name="lite_color_blue">Blue</string>
+    <string name="lite_fuel">Fuel %1$d%%</string>
+    <string name="lite_battery">Battery %1$d%%</string>
+    <string name="lite_open_youtube">Open YouTube</string>
+    <string name="lite_youtube_parked">YouTube when parked</string>
+    <string name="lite_about">Xe Lite is a modified version of AARE, free software under GPL-3.0-or-later. Its source code: github.com/xaxa9ztb/AARE</string>
+</resources>

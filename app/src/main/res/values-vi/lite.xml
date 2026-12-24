@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lite_home_title">Màn hình chính 3 khung</string>
+    <string name="lite_home_subtitle">Xe và tốc độ, bản đồ, nhạc và YouTube nằm cạnh nhau. Kéo thanh chia ngay trên màn hình xe để đổi tỷ lệ. Tắt: dùng bảng điều khiển dạng thẻ của AARE.</string>
+    <string name="lite_color_title">Màu xe</string>
+    <string name="lite_color_silver">Bạc</string>
+    <string name="lite_color_white">Trắng</string>
+    <string name="lite_color_black">Đen</string>
+    <string name="lite_color_red">Đỏ</string>
+    <string name="lite_color_blue">Xanh dương</string>
+    <string name="lite_fuel">Xăng %1$d%%</string>
+    <string name="lite_battery">Pin %1$d%%</string>
+    <string name="lite_open_youtube">Mở YouTube</string>
+    <string name="lite_youtube_parked">YouTube khi xe đỗ</string>
+    <string name="lite_about">Xe Lite là bản sửa đổi của AARE, phần mềm tự do theo giấy phép GPL-3.0 trở lên. Mã nguồn: github.com/xaxa9ztb/AARE</string>
+</resources>

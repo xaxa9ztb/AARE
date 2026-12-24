@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PauseCircle
@@ -75,8 +77,24 @@ import java.io.ByteArrayInputStream
 internal fun BrowserScreen(runtime: CarRuntime, driving: Boolean, startUrl: String, modifier: Modifier) =
     OverMap { BrowserContent(runtime, driving, startUrl, modifier) }
 
+/**
+ * YouTube's own mobile site in the home screen's media pane: the same browser with a slim bar. Only
+ * composed while parked (see LiteMediaPane), so driving off destroys the page and its sound.
+ */
 @Composable
-private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: String, modifier: Modifier) {
+internal fun LiteVideoPane(runtime: CarRuntime, state: CarUiState, modifier: Modifier) = OverMap {
+    // Where it was left, read once: the page itself drives it from then on.
+    val start = remember { runtime.liteVideoUrl }
+    BrowserContent(runtime, state.drivingRestricted, start, modifier, homeUrl = CarRuntime.LITE_VIDEO_HOME,
+        onUrl = { runtime.liteVideoUrl = it }, onClose = { state.liteVideoOpen = false })
+}
+
+/** [onClose]: shown in a pane, with a slim bar (back, reload, home, close) instead of the address. */
+@Composable
+private fun BrowserContent(
+    runtime: CarRuntime, driving: Boolean, startUrl: String, modifier: Modifier,
+    homeUrl: String? = null, onUrl: (String) -> Unit = {}, onClose: (() -> Unit)? = null,
+) {
     val home = startUrl.ifBlank { Settings.BROWSER_DEFAULT_URL }
     var web by remember { mutableStateOf<WebView?>(null) }
     var currentUrl by remember { mutableStateOf(home) }
@@ -152,8 +170,9 @@ private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: Stri
                 else -> false
             }
         }
-        runtime.registerScreenBack(CarRuntime.BROWSER_ID, back)
-        onDispose { runtime.unregisterScreenBack(CarRuntime.BROWSER_ID, back) }
+        // A pane of the home screen isn't the browser app: its bar has its own back button.
+        if (onClose == null) runtime.registerScreenBack(CarRuntime.BROWSER_ID, back)
+        onDispose { if (onClose == null) runtime.unregisterScreenBack(CarRuntime.BROWSER_ID, back) }
     }
 
     Box(modifier.background(Color.Black)) {
@@ -169,14 +188,14 @@ private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: Stri
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ToolButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.common_back), canBack || canDismissBlocked()) { navigateBack() }
-                ToolButton(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.browser_forward), canForward) { blockedUrl = null; web?.goForward() }
+                if (onClose == null) ToolButton(Icons.AutoMirrored.Rounded.ArrowForward, stringResource(R.string.browser_forward), canForward) { blockedUrl = null; web?.goForward() }
                 ToolButton(Icons.Rounded.Refresh, stringResource(R.string.browser_reload)) {
                     val u = blockedUrl
                     if (stopped) openUrl(currentUrl)
                     else if (u != null && (web?.url.isNullOrBlank() || isPlainHttpUrl(web?.url))) openUrl(u)
                     else { blockedUrl = null; web?.reload() }
                 }
-                CarTextField(
+                if (onClose != null) Spacer(Modifier.weight(1f)) else CarTextField(
                     value = if (editing) address else currentUrl,
                     hint = stringResource(R.string.browser_address_hint),
                     editing = editing,
@@ -185,7 +204,8 @@ private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: Stri
                     leadingIcon = Icons.Rounded.Public,
                     modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                 )
-                ToolButton(Icons.Rounded.Home, stringResource(R.string.browser_home)) { openUrl(home) }
+                ToolButton(Icons.Rounded.Home, stringResource(R.string.browser_home)) { openUrl(homeUrl ?: home) }
+                if (onClose != null) ToolButton(Icons.Rounded.Close, stringResource(R.string.common_close)) { onClose() }
             }
             // The page; on a car with a knob and no touch, a cursor stands in for the finger.
             CursorPane(Modifier.fillMaxWidth().weight(1f)) {
@@ -243,7 +263,7 @@ private fun BrowserContent(runtime: CarRuntime, driving: Boolean, startUrl: Stri
 
                                 override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
                                     if (!isPlainHttpUrl(url)) blockedUrl = null
-                                    url?.let { currentUrl = it }
+                                    url?.let { currentUrl = it; if (!isPlainHttpUrl(it)) onUrl(it) }
                                     canBack = view.canGoBack(); canForward = view.canGoForward()
                                     pageField = null
                                 }

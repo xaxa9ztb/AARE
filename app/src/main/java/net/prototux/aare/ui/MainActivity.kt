@@ -1117,6 +1117,8 @@ private fun CarScreenSettings(settings: Settings, refresh: Int, openFaces: () ->
     var darkBar by remember { mutableStateOf(settings.darkBar) }
     var hideBar by remember { mutableStateOf(settings.hideBar) }
     var splitScreen by remember { mutableStateOf(settings.splitScreen) }
+    var liteHome by remember { mutableStateOf(settings.liteHome) }
+    var liteColor by remember { mutableStateOf(settings.liteCarColor) }
     var railWidgets by remember { mutableStateOf(RailWidget.parse(settings.railWidgets)) }
     var textSize by remember { mutableStateOf(settings.carTextSize) }
     var controlSize by remember { mutableStateOf(settings.carControlSize) }
@@ -1198,6 +1200,14 @@ private fun CarScreenSettings(settings: Settings, refresh: Int, openFaces: () ->
             Choices(stringResource(R.string.setup_choice_control_size), sizeOptions, controlSize) { controlSize = it; settings.carControlSize = it }
         }
         Section(stringResource(R.string.setup_section_dashboard)) {
+            Toggle(stringResource(R.string.lite_home_title), stringResource(R.string.lite_home_subtitle), liteHome) { liteHome = it; settings.liteHome = it }
+            if (liteHome) {
+                Spacer(Modifier.height(8.dp))
+                Select(stringResource(R.string.lite_color_title), net.prototux.aare.ui.car.LiteCarColor.entries.map { it.id to stringResource(it.label) }, liteColor) {
+                    liteColor = it; settings.liteCarColor = it
+                }
+            }
+            Spacer(Modifier.height(12.dp))
             Select(stringResource(R.string.setup_choice_wallpaper), listOf("none" to stringResource(R.string.setup_wallpaper_none)) + WALLPAPER_NAMES.map { it to it.replaceFirstChar(Char::uppercase) } +
                 listOf(Settings.WALLPAPER_CUSTOM to stringResource(R.string.setup_wallpaper_photo)), wallpaper) { choice ->
                 if (choice == Settings.WALLPAPER_CUSTOM) photoPicker.launch("image/*")
@@ -2579,6 +2589,8 @@ private fun LicenceLine() {
 private fun AboutScreen() {
     val ctx = LocalContext.current
     Section(stringResource(R.string.about_section_what_title)) {
+        Text(stringResource(R.string.lite_about), style = MaterialTheme.typography.bodyMedium)
+        Spacer(Modifier.height(8.dp))
         Text(stringResource(R.string.about_text), style = MaterialTheme.typography.bodyMedium)
     }
     Spacer(Modifier.height(16.dp))

@@ -75,7 +75,7 @@ internal fun CarUiState.switchToNextDashLayout(actions: CarActions) {
 
 /** Whether there's a layout to pick: a saved one, and a dashboard (not Classic's app grid, not while editing). */
 internal fun CarUiState.canPickDashLayout(): Boolean =
-    layout != CarLayout.CLASSIC && !editingLayout && savedDashLayouts().isNotEmpty()
+    layout != CarLayout.CLASSIC && !editingLayout && !liteHome && savedDashLayouts().isNotEmpty()
 
 /**
  * Home: from elsewhere, the dashboard; on the dashboard, the launcher when the layout hides the

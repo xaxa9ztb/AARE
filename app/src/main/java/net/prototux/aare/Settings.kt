@@ -229,6 +229,21 @@ class Settings(context: Context) {
         get() = prefs.getString("car_control_size", null) ?: "default"
         set(v) = prefs.edit { putString("car_control_size", v) }
 
+    /** The three-pane home screen (car, map, media) in place of the dashboard's cards. On by default in this app. */
+    var liteHome: Boolean
+        get() = prefs.getBoolean("lite_home", true)
+        set(v) = prefs.edit { putBoolean("lite_home", v) }
+
+    /** Where that screen's dividers are, see `LiteSplits`. */
+    var liteSplits: String
+        get() = prefs.getString("lite_splits", null) ?: ""
+        set(v) = prefs.edit { putString("lite_splits", v) }
+
+    /** The drawn car's paint, an id from `LiteCarColor`. */
+    var liteCarColor: String
+        get() = prefs.getString("lite_car_color", null) ?: "silver"
+        set(v) = prefs.edit { putString("lite_car_color", v) }
+
     /**
      * Two apps side by side on the car screen (the taskbar layout only, and only when the screen is
      * wide enough): off by default, like any screen real estate change the driver didn't ask for.

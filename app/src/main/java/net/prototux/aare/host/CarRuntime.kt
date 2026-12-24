@@ -90,7 +90,10 @@ import net.prototux.aare.ui.car.CarSettingsScreen
 import net.prototux.aare.ui.car.CarShell
 import net.prototux.aare.ui.car.DashCardHooks
 import net.prototux.aare.ui.car.QueueTrack
+import net.prototux.aare.ui.car.LiteSplits
+import net.prototux.aare.ui.car.LiteVideoPane
 import net.prototux.aare.ui.car.LocalDashCardHooks
+import net.prototux.aare.ui.car.LocalLiteVideo
 import net.prototux.aare.ui.car.DashLayoutStore
 import net.prototux.aare.ui.car.headUnitKey
 import net.prototux.aare.ui.car.LocalMediaCardBackdrop
@@ -188,6 +191,8 @@ class CarRuntime(
     override var densityDpi by mutableIntStateOf(160)
     /** The car's screen takes touch (false for cars with only a knob or a touchpad), from its input service. */
     var touchscreen by mutableStateOf(true)
+    /** The YouTube page last open on the home screen, to go back to it. */
+    var liteVideoUrl = LITE_VIDEO_HOME
     @Volatile override var carLocation: Location? = null
     @Volatile override var carHeading: Float? = null
     // From the setting at once: an app asking before the car's first sensor batch must get the right answer.
@@ -487,6 +492,9 @@ class CarRuntime(
         if (!ui.barHideable) ui.barRevealed = false
         ui.dashboardCards = DashCard.parse(settings.dashboardCards)
         ui.dashboardMapBig = settings.dashboardMapBig
+        ui.liteHome = settings.liteHome
+        ui.liteSplits = LiteSplits.parse(settings.liteSplits)
+        ui.liteCarColor = settings.liteCarColor
         ui.dashLayouts = DashLayoutStore.fromJson(settings.dashboardLayouts)
         ui.dashboardCustom = settings.dashboardCustom
         ui.dashTakeTurns = settings.dashboardTakeTurns
@@ -563,7 +571,7 @@ class CarRuntime(
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
             "car_theme", "rail_position", "style_theme", "style_layout", "style_accent", "dark_bar", "hide_bar", "bar_button_x", "bar_button_y", "dashboard_cards", "dashboard_map_big", "dashboard_layouts", "dashboard_custom", "dashboard_take_turns", "dashboard_rotate_seconds", "clock_face", "show_weather", "car_chrome", "ignore_driving",
-            "car_text_size", "car_control_size", "night_source", "assistant_stop", "rail_apps", "compact_rail", "rail_spacing", "rail_widgets", "split_screen" -> main.post { applyScreenSettings() }
+            "car_text_size", "car_control_size", "night_source", "assistant_stop", "rail_apps", "compact_rail", "rail_spacing", "rail_widgets", "split_screen", "lite_home", "lite_splits", "lite_car_color" -> main.post { applyScreenSettings() }
             "wallpaper" -> main.post { ui.wallpaper = ""; applyScreenSettings() }
             // Apps shown or hidden from the phone: update the car's app list now.
             "hidden_apps", "phone_screen", "assistant_pkg", "app_order", "standalone_driving_rules",
@@ -1104,6 +1112,11 @@ class CarRuntime(
             settings.dashboardLayouts = json
         }
 
+        override fun saveLiteSplits(saved: String) {
+            ui.liteSplits = LiteSplits.parse(saved)
+            settings.liteSplits = saved
+        }
+
         override fun moveBarButton(x: Float, y: Float) {
             settings.barButtonPosition = x to y
             ui.barButtonPosition = settings.barButtonPosition
@@ -1384,11 +1397,13 @@ class CarRuntime(
             })
         }
         val cardBackdrop = remember<@Composable (Modifier) -> Unit> { { mod -> if (!ui.drivingRestricted) media.CardVisual(mod) } }
+        val liteVideo = remember<@Composable (Modifier) -> Unit> { { mod -> LiteVideoPane(this, ui, mod) } }
         CompositionLocalProvider(
             LocalDensity provides Density(baseDensity.density, baseDensity.fontScale * ui.textScale),
             LocalCarControlScale provides ui.controlScale,
             LocalDashCardHooks provides dashCardHooks,
             LocalMediaCardBackdrop provides cardBackdrop,
+            LocalLiteVideo provides liteVideo,
         ) {
             CarTheme(night = ui.night, theme = ui.theme) {
                 CarShell(
@@ -1474,6 +1489,7 @@ class CarRuntime(
         fun standaloneId(pkg: String) = "standalone:$pkg"
         const val PHONE_SCREEN_ID = "phone-screen"
         const val BROWSER_ID = "browser"
+        const val LITE_VIDEO_HOME = "https://m.youtube.com/"
         const val CAR_DATA_ID = "car-data"
         const val VIDEOS_ID = "videos"
         const val HOME_ID = "home"

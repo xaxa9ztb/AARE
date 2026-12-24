@@ -1,3 +1,8 @@
+> **Xe Lite** (nhánh `lite`) là bản sửa đổi của [AARE](https://github.com/prototux/AARE), giữ nguyên giấy phép
+> GPL-3.0-or-later. Thay đổi từ 24/12/2026: màn hình chính 3 khung (xe và tốc độ, bản đồ, nhạc/YouTube) kéo được
+> thanh chia trên màn hình xe, tên, biểu tượng và mã ứng dụng riêng. APK thử: tab **Actions > Build Xe Lite**.
+> Xe Lite không liên kết với AARE, Google hay YouTube.
+
 # AARE
 
 [<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/prototux/AARE)
